@@ -60,7 +60,8 @@ class ArmazemDocumentosTest extends TestCase
         $this->assertStringNotContainsString('fulano', $doc->caminho);
         $this->assertStringNotContainsString('documento', basename($doc->caminho));
         $this->assertStringNotContainsString('.png', $doc->caminho);
-        $this->assertStringNotContainsString((string) $this->vendedor->id.'/', $doc->caminho);
+        // O caminho é só "documentos/<2 primeiros do uuid>/<uuid>", nada do vendedor.
+        $this->assertSame('documentos/'.substr($doc->id, 0, 2).'/'.$doc->id, $doc->caminho);
     }
 
     public function test_banco_nao_guarda_conteudo_e_json_nao_vaza_chave(): void
