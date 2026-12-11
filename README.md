@@ -6,7 +6,17 @@ Plataforma para o cidadão conferir, **antes de fazer um Pix**, se um telefone, 
 
 Nasceu de um problema real em Muriaé (MG): golpistas copiam os vídeos e fotos que lojas e vendedores postam nas redes e usam o conteúdo para pedir Pix de compradores. O golpista consegue copiar o vídeo, o nome e as fotos, mas não consegue colocar o Pix dele na base oficial.
 
-**Stack:** Laravel 13 · PHP 8.3 · SQLite (dev) / MySQL (produção) · Blade · PHPUnit
+**Stack:** Laravel 13 · PHP 8.3 · Filament 5 · SQLite (dev) / MySQL (produção) · Blade · PHPUnit
+
+![Página inicial com a consulta](docs/prints/inicio.png)
+
+| Resultado da consulta | Perfil oficial do vendedor |
+| --- | --- |
+| ![Resultado de uma consulta: vendedor verificado, canal novo](docs/prints/resultado.png) | ![Perfil público com os canais oficiais mascarados](docs/prints/perfil.png) |
+
+| O que cada resposta quer dizer | Painel de análise (2FA obrigatório) |
+| --- | --- |
+| ![Legenda das respostas da consulta](docs/prints/respostas.png) | ![Painel do analista com o resumo dos cadastros](docs/prints/painel.png) |
 
 ## Como funciona
 
