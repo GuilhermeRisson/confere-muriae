@@ -16,3 +16,23 @@ Artisan::command('documentos:rotacionar-chave', function (ArmazemDocumentos $arm
 
 // Em produção, o cron do servidor precisa chamar `php artisan schedule:run` a cada minuto.
 Schedule::command('documentos:expurgar')->dailyAt('03:00');
+
+// Analista só nasce por aqui, nunca pelo site. No primeiro acesso ao /painel
+// ele é obrigado a configurar o 2FA (app autenticador).
+Artisan::command('confere:criar-analista {email} {--nome=Analista}', function (string $email) {
+    $senha = $this->secret('Senha (mínimo 12 caracteres)');
+
+    if (mb_strlen((string) $senha) < 12) {
+        $this->error('Senha curta demais.');
+
+        return 1;
+    }
+
+    $usuario = \App\Models\User::firstOrNew(['email' => mb_strtolower($email)]);
+    $usuario->name = $this->option('nome');
+    $usuario->password = $senha;
+    $usuario->papel = 'analista';
+    $usuario->save();
+
+    $this->info("Analista {$usuario->email} pronto. Entre em /painel e configure o 2FA.");
+})->purpose('Cria (ou promove) um usuário analista do painel');

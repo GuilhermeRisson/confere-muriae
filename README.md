@@ -38,6 +38,8 @@ cidadão cola "(32) 99999-1234"
 
 **Documentos de verificação cifrados em envelope.** Fotos de documento e selfie são cifradas com AES-256-GCM antes de tocar o disco, cada arquivo com uma chave aleatória própria. Essa chave fica no banco cifrada por uma chave mestra que só existe no `.env` do servidor (`App\Support\Cofre\Cofre`). O id do documento entra como dado autenticado (AAD), então um arquivo trocado de lugar no disco não abre. Os arquivos ficam no disco privado com nome aleatório, toda abertura exige motivo e vai para um registro de auditoria que não aceita alteração, e tudo é apagado no fim da análise ou em 30 dias. Ao apagar, a chave do arquivo é destruída (crypto-shredding), então nem um backup antigo do disco abre. A chave mestra pode ser trocada sem recifrar os arquivos (`php artisan documentos:rotacionar-chave`).
 
+**Painel de análise com 2FA obrigatório.** O painel (`/painel`, Filament) só aceita usuários com papel `analista`, que só nascem pelo comando `confere:criar-analista`, nunca pelo site. No primeiro acesso o analista é obrigado a configurar um app autenticador, e o segredo do 2FA fica cifrado no banco. Para ver um documento, o analista escolhe o motivo e recebe um link assinado que vale 5 minutos e só funciona para ele. O arquivo é decifrado na memória e entregue com `Cache-Control: no-store`. Aprovar ou recusar apaga os documentos na hora.
+
 **Canal só conta depois de verificado**, vendedor em análise não aparece, canal recém-adicionado é sinalizado (proteção contra conta invadida) e a rota pública tem limite de 10 consultas por minuto por IP.
 
 ## Como rodar
@@ -49,8 +51,13 @@ php artisan key:generate
 php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"   # cole em CONFERE_SEGREDO no .env
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan confere:criar-analista voce@exemplo.com   # pede a senha
 php artisan serve
 ```
+
+- Site e consulta: http://localhost:8000
+- Cadastro de vendedor: http://localhost:8000/criar-conta
+- Painel de análise: http://localhost:8000/painel (pede para configurar o 2FA no primeiro acesso)
 
 Abra http://localhost:8000 e teste com os dados de demonstração:
 
@@ -70,7 +77,7 @@ php artisan test
 
 ## Próximos passos
 
-- Painel do vendedor e de análise (cadastro, envio de provas, aprovação com registro de auditoria)
+- Confirmação de e-mail e recuperação de senha do vendedor
 - Verificação de canal: código por SMS/WhatsApp, código na bio, Pix de R$ 0,01
 - Consulta pelo WhatsApp
 - Aviso aos canais antigos quando um canal novo é adicionado
