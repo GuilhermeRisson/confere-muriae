@@ -11,10 +11,6 @@
     <header class="topo">
         <div class="conteudo">
             <a class="marca" href="{{ route('inicio') }}">
-                <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-                    <rect width="34" height="34" rx="8" fill="#0f5132"/>
-                    <path d="M10 17.5l4.5 4.5L24 12.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
                 <span>Confere Muriaé<small>Verificação de vendedores</small></span>
             </a>
             <nav class="menu" aria-label="Menu principal">
