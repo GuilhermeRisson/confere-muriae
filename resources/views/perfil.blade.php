@@ -1,23 +1,47 @@
 @extends('layouts.app')
 
+@section('titulo', $vendedor->nome)
+
 @section('conteudo')
-    <h2>{{ $vendedor->nome }}</h2>
-
-    @if ($vendedor->estaSuspenso())
-        <div class="caixa suspenso"><strong>Selo suspenso. Não faça pagamentos para este vendedor.</strong></div>
-    @else
-        <div class="caixa oficial">
-            Vendedor verificado, nível {{ $vendedor->nivel }}.
-            Última verificação: {{ $vendedor->verificado_em?->format('d/m/Y') }}.
+    <section class="pagina-topo">
+        <div class="conteudo estreito">
+            <p class="sobretitulo">Perfil oficial</p>
+            <h1>{{ $vendedor->nome }}</h1>
+            <p class="suave" style="margin:0">{{ $vendedor->cidade }}</p>
         </div>
-    @endif
+    </section>
 
-    <h3>Canais oficiais</h3>
-    <ul>
-        @foreach ($canais as $canal)
-            <li>{{ ucfirst($canal->tipo) }}: {{ $canal->exibicao }}@if ($canal->eNovo()) (canal novo)@endif</li>
-        @endforeach
-    </ul>
+    <section class="faixa">
+        <div class="conteudo estreito">
+            @if ($vendedor->estaSuspenso())
+                <div class="resposta suspenso">
+                    <span class="selo perigo">Selo suspenso</span><br>
+                    <strong>Não faça pagamentos para este vendedor.</strong>
+                </div>
+            @else
+                <div class="resposta oficial">
+                    <span class="selo ok">Vendedor verificado · nível {{ $vendedor->nivel }} de 3</span><br>
+                    Última verificação em {{ $vendedor->verificado_em?->format('d/m/Y') }}.
+                </div>
+            @endif
 
-    <p>Pague somente em uma chave Pix que apareça como oficial na consulta, em nome de {{ $vendedor->nome }}.</p>
+            <h2 style="margin-top:32px">Canais oficiais</h2>
+            <div class="tabela">
+                <table>
+                    <tbody>
+                        @foreach ($canais as $canal)
+                            <tr>
+                                <td style="width:160px">{{ ucfirst($canal->tipo) }}</td>
+                                <td>{{ $canal->exibicao }}@if ($canal->eNovo()) <span class="selo atencao">canal novo</span>@endif</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="aviso">
+                <p>Pague somente numa chave Pix que a consulta mostre como oficial, em nome de {{ $vendedor->nome }}.</p>
+            </div>
+        </div>
+    </section>
 @endsection

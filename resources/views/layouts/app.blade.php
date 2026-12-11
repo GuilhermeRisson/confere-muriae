@@ -3,21 +3,60 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Confere Muriaé</title>
-    {{-- CSS simples e grande de propósito: o público inclui gente mais velha. --}}
-    <style>
-        body { font-family: system-ui, sans-serif; font-size: 20px; max-width: 640px; margin: 0 auto; padding: 24px; color: #1a1a1a; }
-        h1 { font-size: 28px; }
-        input, button { font-size: 20px; padding: 12px; width: 100%; box-sizing: border-box; margin-top: 8px; }
-        button { background: #1d4ed8; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
-        .caixa { padding: 16px; border-radius: 8px; margin: 16px 0; }
-        .oficial { background: #dcfce7; } .parecido, .suspenso { background: #fee2e2; }
-        .nao_consta, .invalido { background: #fef9c3; }
-        a { color: #1d4ed8; }
-    </style>
+    <title>@hasSection('titulo')@yield('titulo') · @endif Confere Muriaé</title>
+    <meta name="description" content="Confira se um telefone, chave Pix ou perfil é mesmo de um vendedor verificado de Muriaé antes de fazer um pagamento.">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
 </head>
 <body>
-    <h1><a href="{{ route('inicio') }}" style="text-decoration:none;color:inherit">Confere Muriaé</a></h1>
-    @yield('conteudo')
+    <header class="topo">
+        <div class="conteudo">
+            <a class="marca" href="{{ route('inicio') }}">
+                <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+                    <rect width="34" height="34" rx="8" fill="#0f5132"/>
+                    <path d="M10 17.5l4.5 4.5L24 12.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Confere Muriaé<small>Verificação de vendedores</small></span>
+            </a>
+            <nav class="menu" aria-label="Menu principal">
+                <a href="{{ route('como-funciona') }}" @class(['ativo' => request()->routeIs('como-funciona')])>Como funciona</a>
+                <a href="{{ route('vendedores') }}" @class(['ativo' => request()->routeIs('vendedores')])>Para vendedores</a>
+                <a href="{{ route('seguranca') }}" @class(['ativo' => request()->routeIs('seguranca')])>Segurança e privacidade</a>
+                <a href="{{ route('inicio') }}#consulta" class="botao-menu">Conferir agora</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        @yield('conteudo')
+    </main>
+
+    <footer class="rodape">
+        <div class="conteudo">
+            <div class="rodape-grade">
+                <div>
+                    <h3>Confere Muriaé</h3>
+                    <p>Projeto independente, feito em Muriaé (MG), para ajudar compradores a confirmar com quem estão negociando antes de pagar.</p>
+                </div>
+                <div>
+                    <h3>O site</h3>
+                    <ul>
+                        <li><a href="{{ route('inicio') }}#consulta">Fazer uma consulta</a></li>
+                        <li><a href="{{ route('como-funciona') }}">Como funciona</a></li>
+                        <li><a href="{{ route('vendedores') }}">Para vendedores</a></li>
+                        <li><a href="{{ route('seguranca') }}">Segurança e privacidade</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contato</h3>
+                    {{-- AJUSTE: coloque aqui o contato real do projeto. --}}
+                    <ul>
+                        <li><a href="mailto:contato@exemplo.com">contato@exemplo.com</a></li>
+                        <li><a href="https://github.com/GuilhermeRisson/confere-muriae">Código aberto no GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="final">A consulta é gratuita. O Confere Muriaé não intermedeia pagamentos e nunca pede Pix, senha ou código.</p>
+        </div>
+    </footer>
 </body>
 </html>

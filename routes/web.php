@@ -13,3 +13,8 @@ Route::post('/confere', [ConsultaController::class, 'confere'])
 Route::get('/buscar', [ConsultaController::class, 'buscar'])->name('buscar');
 
 Route::get('/vendedor/{vendedor}', [PerfilController::class, 'mostrar'])->name('vendedor.perfil');
+
+// Páginas institucionais
+Route::view('/como-funciona', 'como-funciona')->name('como-funciona');
+Route::view('/para-vendedores', 'vendedores')->name('vendedores');
+Route::view('/seguranca', 'seguranca')->name('seguranca');

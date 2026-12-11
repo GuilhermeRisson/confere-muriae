@@ -1,0 +1,179 @@
+/* Confere Muriaé — folha de estilo do site.
+   Diretriz: parecer um serviço sério (banco, órgão público), legível para
+   quem tem mais idade, e sem enfeite que não ajude a entender. */
+
+:root {
+    --tinta: #16202a;
+    --tinta-2: #3d4a57;
+    --tinta-3: #66737f;
+    --fundo: #ffffff;
+    --fundo-2: #f4f6f8;
+    --borda: #dde2e7;
+    --marca: #0f5132;
+    --marca-2: #0b3d26;
+    --marca-clara: #e7f1ec;
+    --alerta: #b42318;
+    --alerta-claro: #fdecea;
+    --atencao: #8a5a00;
+    --atencao-claro: #fdf5e1;
+    --raio: 8px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--tinta);
+    background: var(--fundo);
+}
+
+a { color: var(--marca); text-underline-offset: 3px; }
+a:hover { color: var(--marca-2); }
+
+.conteudo { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.estreito { max-width: 760px; }
+
+h1, h2, h3 { color: var(--tinta); letter-spacing: -0.01em; }
+h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+h2 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+h3 { font-size: 19px; line-height: 1.35; margin: 0 0 6px; }
+p { margin: 0 0 14px; }
+
+.sobretitulo { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--marca); margin-bottom: 10px; }
+.chamada { font-size: 20px; color: var(--tinta-2); }
+.suave { color: var(--tinta-3); }
+.pequeno { font-size: 15px; color: var(--tinta-3); }
+
+/* ---------- Cabeçalho ---------- */
+.topo { background: var(--fundo); border-bottom: 1px solid var(--borda); }
+.topo .conteudo { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; font-weight: 700; font-size: 20px; }
+.marca svg { flex: none; }
+.marca small { display: block; font-weight: 400; font-size: 13px; color: var(--tinta-3); letter-spacing: 0; }
+.menu { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.menu a { color: var(--tinta-2); text-decoration: none; font-size: 16px; padding: 8px 12px; border-radius: 6px; }
+.menu a:hover { background: var(--fundo-2); color: var(--tinta); }
+.menu a.ativo { color: var(--marca); font-weight: 600; }
+.menu a.botao-menu { background: var(--marca); color: #fff; font-weight: 600; margin-left: 8px; }
+.menu a.botao-menu:hover { background: var(--marca-2); }
+
+/* ---------- Faixas de seção ---------- */
+.faixa { padding: 64px 0; }
+.faixa + .faixa { border-top: 1px solid var(--borda); }
+.faixa.cinza { background: var(--fundo-2); border-top: 0; }
+.faixa.cinza + .faixa { border-top: 0; }
+.cabeca-secao { max-width: 680px; margin-bottom: 32px; }
+
+/* Topo das páginas internas */
+.pagina-topo { background: var(--fundo-2); border-bottom: 1px solid var(--borda); padding: 48px 0 40px; }
+.pagina-topo h1 { font-size: 36px; margin-bottom: 10px; }
+.pagina-topo .chamada { max-width: 720px; margin: 0; }
+
+/* ---------- Destaque da página inicial ---------- */
+.destaque { background: var(--marca); color: #fff; padding: 72px 0; }
+.destaque h1 { color: #fff; font-size: 46px; }
+.destaque .chamada { color: #d5e6dc; }
+.destaque .sobretitulo { color: #a9d3bb; }
+.destaque-grade { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.destaque ul.garantias { list-style: none; padding: 0; margin: 24px 0 0; color: #d5e6dc; font-size: 16px; }
+.destaque ul.garantias li { padding-left: 26px; position: relative; margin-bottom: 8px; }
+.destaque ul.garantias li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 10px; height: 6px; border-left: 2px solid #a9d3bb; border-bottom: 2px solid #a9d3bb; transform: rotate(-45deg); }
+
+/* ---------- Formulário de consulta ---------- */
+.cartao-consulta { background: #fff; color: var(--tinta); border-radius: var(--raio); padding: 28px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 12px 32px rgba(16, 24, 40, 0.18); }
+.cartao-consulta h2 { font-size: 21px; margin-bottom: 4px; }
+.cartao-consulta .pequeno { margin-bottom: 18px; }
+.campo label { display: block; font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+.campo input { width: 100%; font: inherit; font-size: 19px; padding: 13px 14px; border: 1px solid #b9c2cb; border-radius: 6px; color: var(--tinta); background: #fff; }
+.campo input:focus { outline: 3px solid #b7dcc7; border-color: var(--marca); }
+.botao { display: inline-block; font: inherit; font-size: 17px; font-weight: 600; padding: 12px 22px; border-radius: 6px; border: 0; cursor: pointer; text-decoration: none; background: var(--marca); color: #fff; white-space: nowrap; }
+.botao:hover { background: var(--marca-2); color: #fff; }
+.botao.bloco { width: 100%; margin-top: 12px; }
+.botao.contorno { background: transparent; color: var(--marca); border: 1px solid var(--marca); }
+.botao.contorno:hover { background: var(--marca-clara); color: var(--marca-2); }
+.separador { display: flex; align-items: center; gap: 12px; color: var(--tinta-3); font-size: 14px; margin: 22px 0 16px; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
+.busca-nome { display: flex; gap: 8px; }
+.busca-nome input { flex: 1; font: inherit; font-size: 17px; padding: 11px 12px; border: 1px solid #b9c2cb; border-radius: 6px; min-width: 0; }
+
+/* ---------- Grades e blocos ---------- */
+.grade-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.grade-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 48px; }
+.passo .numero { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--marca); color: var(--marca); font-weight: 700; margin-bottom: 14px; }
+.passo p, .item p { color: var(--tinta-2); margin: 0; }
+.item { border-top: 3px solid var(--marca); padding-top: 16px; }
+
+.historia { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
+.historia blockquote { margin: 0; padding: 0 0 0 20px; border-left: 3px solid var(--marca); font-size: 22px; line-height: 1.45; color: var(--tinta); }
+
+.chamada-vendedor { display: flex; justify-content: space-between; align-items: center; gap: 32px; background: var(--marca-clara); border: 1px solid #c9e0d3; border-radius: var(--raio); padding: 32px 36px; }
+.chamada-vendedor h2 { font-size: 24px; margin-bottom: 6px; }
+.chamada-vendedor p { margin: 0; color: var(--tinta-2); }
+
+/* ---------- Respostas da consulta ---------- */
+.legenda { display: grid; gap: 12px; }
+.legenda .linha { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; padding: 16px 18px; border: 1px solid var(--borda); border-radius: var(--raio); background: #fff; }
+.selo { display: inline-block; font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.selo.ok { background: var(--marca-clara); color: var(--marca); }
+.selo.atencao { background: var(--atencao-claro); color: var(--atencao); }
+.selo.perigo { background: var(--alerta-claro); color: var(--alerta); }
+
+.resposta { padding: 20px 22px; border-radius: var(--raio); border: 1px solid; margin: 8px 0 20px; font-size: 20px; }
+.resposta.oficial { background: var(--marca-clara); border-color: #b9d8c6; }
+.resposta.parecido, .resposta.suspenso { background: var(--alerta-claro); border-color: #f3c2bd; }
+.resposta.nao_consta, .resposta.invalido { background: var(--atencao-claro); border-color: #ecd9a8; }
+.resposta .selo { margin-bottom: 8px; }
+
+.aviso { background: var(--atencao-claro); border: 1px solid #ecd9a8; border-radius: var(--raio); padding: 16px 20px; margin: 24px 0; }
+.aviso p { margin: 0; }
+
+/* ---------- Tabelas ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 17px; background: #fff; }
+th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+th { font-size: 14px; font-weight: 600; color: var(--tinta-3); background: var(--fundo-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.tabela { border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
+.tabela tr:last-child td { border-bottom: 0; }
+
+/* ---------- Texto corrido das páginas internas ---------- */
+.texto h2 { margin-top: 48px; }
+.texto h2:first-child { margin-top: 0; }
+.texto h3 { margin-top: 24px; }
+.texto ul { padding-left: 22px; }
+.texto li { margin-bottom: 8px; }
+
+/* Perguntas frequentes */
+details { border-bottom: 1px solid var(--borda); padding: 16px 0; }
+details:first-of-type { border-top: 1px solid var(--borda); }
+summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+details p { margin: 10px 0 0; color: var(--tinta-2); }
+
+/* ---------- Rodapé ---------- */
+.rodape { background: var(--tinta); color: #b8c2cc; font-size: 15px; padding: 48px 0 32px; }
+.rodape a { color: #e3e8ed; }
+.rodape-grade { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
+.rodape h3 { color: #fff; font-size: 15px; margin-bottom: 10px; }
+.rodape ul { list-style: none; padding: 0; margin: 0; }
+.rodape li { margin-bottom: 6px; }
+.rodape .final { border-top: 1px solid #2c3946; margin-top: 32px; padding-top: 20px; font-size: 14px; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+    .destaque-grade, .historia, .grade-3, .grade-2, .rodape-grade { grid-template-columns: 1fr; gap: 28px; }
+    .chamada-vendedor { flex-direction: column; align-items: flex-start; }
+    .legenda .linha { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 560px) {
+    body { font-size: 17px; }
+    .conteudo { padding: 0 18px; }
+    h1, .destaque h1 { font-size: 32px; }
+    .pagina-topo h1 { font-size: 29px; }
+    .faixa, .destaque { padding: 44px 0; }
+    .menu a { padding: 6px 8px; font-size: 15px; }
+    .menu a.botao-menu { margin-left: 0; }
+    .cartao-consulta { padding: 20px; }
+    .busca-nome { flex-direction: column; }
+}
