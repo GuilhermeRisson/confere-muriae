@@ -34,6 +34,11 @@ class Vendedor extends Model
         return $this->hasMany(Canal::class);
     }
 
+    public function documentos(): HasMany
+    {
+        return $this->hasMany(DocumentoVerificacao::class);
+    }
+
     /** Canais que já provaram ser do vendedor. Só esses contam na consulta. */
     public function canaisVerificados(): HasMany
     {

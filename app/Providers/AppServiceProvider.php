@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Cofre\Cofre;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,7 +12,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // A chave mestra só é lida quando alguém precisa do cofre.
+        $this->app->singleton(Cofre::class, fn () => Cofre::doConfig());
     }
 
     public function boot(): void

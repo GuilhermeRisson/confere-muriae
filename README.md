@@ -1,8 +1,10 @@
 # Confere Muriaé
 
+[![Tests](https://github.com/GuilhermeRisson/confere-muriae/actions/workflows/tests.yml/badge.svg)](https://github.com/GuilhermeRisson/confere-muriae/actions/workflows/tests.yml)
+
 Plataforma para o cidadão conferir, **antes de fazer um Pix**, se um telefone, chave Pix ou perfil de Instagram/TikTok pertence de verdade a um vendedor verificado da cidade.
 
-Nasceu de um problema real em Muriaé (MG): golpistas copiam os vídeos que vendedores de veículos postam nas redes e usam o conteúdo para pedir Pix de compradores. O golpista consegue copiar o vídeo, o nome e as fotos, mas não consegue colocar o Pix dele na base oficial.
+Nasceu de um problema real em Muriaé (MG): golpistas copiam os vídeos e fotos que lojas e vendedores postam nas redes e usam o conteúdo para pedir Pix de compradores. O golpista consegue copiar o vídeo, o nome e as fotos, mas não consegue colocar o Pix dele na base oficial.
 
 **Stack:** Laravel 13 · PHP 8.3 · SQLite (dev) / MySQL (produção) · Blade · PHPUnit
 
@@ -33,6 +35,8 @@ cidadão cola "(32) 99999-1234"
 **CNPJ alfanumérico.** A validação já aceita o formato que a Receita emite desde julho de 2026 (`12.ABC.345/01DE-35`).
 
 **"Não consta" não é "é golpe".** Um vendedor honesto pode não estar cadastrado. A resposta orienta a não pagar antes de confirmar, sem acusar ninguém.
+
+**Documentos de verificação cifrados em envelope.** Fotos de documento e selfie são cifradas com AES-256-GCM antes de tocar o disco, cada arquivo com uma chave aleatória própria. Essa chave fica no banco cifrada por uma chave mestra que só existe no `.env` do servidor (`App\Support\Cofre\Cofre`). O id do documento entra como dado autenticado (AAD), então um arquivo trocado de lugar no disco não abre. Os arquivos ficam no disco privado com nome aleatório, toda abertura exige motivo e vai para um registro de auditoria que não aceita alteração, e tudo é apagado no fim da análise ou em 30 dias. Ao apagar, a chave do arquivo é destruída (crypto-shredding), então nem um backup antigo do disco abre. A chave mestra pode ser trocada sem recifrar os arquivos (`php artisan documentos:rotacionar-chave`).
 
 **Canal só conta depois de verificado**, vendedor em análise não aparece, canal recém-adicionado é sinalizado (proteção contra conta invadida) e a rota pública tem limite de 10 consultas por minuto por IP.
 
