@@ -2,64 +2,94 @@
 
 namespace App\Support;
 
-/**
- * GUIA 1 de 5 — Validação de CPF e CNPJ
- * Testes: php artisan test --filter=DocumentoTest
- *
- * Por que existe: é o nível 1 da verificação. Mas lembre: um CPF válido só
- * prova que o NÚMERO é bem formado, não que pertence a quem está se
- * cadastrando. Isso é trabalho dos outros níveis (selfie, quadro de sócios).
- */
 final class Documento
 {
-    /**
-     * GUIA: CPF tem 11 dígitos, os 2 últimos são dígitos verificadores (DV).
-     *
-     * 1. Tire tudo que não for dígito (preg_replace com \D).
-     * 2. Recuse se não tiver 11 dígitos.
-     * 3. Recuse se todos os dígitos forem iguais (111.111.111-11 passa na conta,
-     *    mas a Receita não usa). Dica: regex /^(\d)\1{10}$/
-     * 4. Primeiro DV: multiplique os 9 primeiros dígitos por 10, 9, 8 ... 2,
-     *    some tudo. DV = (soma * 10) % 11, e se der 10 vira 0.
-     * 5. Segundo DV: igual, com os 10 primeiros dígitos e pesos 11, 10 ... 2.
-     * 6. Compare com os dígitos 10 e 11.
-     *
-     * Dica: os passos 4 e 5 são o mesmo laço com tamanhos diferentes.
-     */
+    private static function limpar(string $documento): string
+    {
+        return strtoupper(str_replace(['.', '/', '-', ' '], '', $documento));
+    }
+
     public static function cpfValido(string $cpf): bool
     {
-        // TODO: implemente seguindo o GUIA acima
-        return false;
+        $cpf = self::limpar($cpf);
+
+        if (! preg_match('/^\d{11}$/', $cpf)) {
+            return false;
+        }
+
+        if (preg_match('/^(\d)\1{10}$/', $cpf)) {
+            return false;
+        }
+
+        $soma = 0;
+        for ($i = 0; $i < 9; $i++) {
+            $soma += (int) $cpf[$i] * (10 - $i);
+        }
+        $dv1 = ($soma * 10) % 11;
+        if ($dv1 === 10) {
+            $dv1 = 0;
+        }
+
+        $soma = 0;
+        for ($i = 0; $i < 10; $i++) {
+            $soma += (int) $cpf[$i] * (11 - $i);
+        }
+        $dv2 = ($soma * 10) % 11;
+        if ($dv2 === 10) {
+            $dv2 = 0;
+        }
+
+        return (int) $cpf[9] === $dv1 && (int) $cpf[10] === $dv2;
     }
 
-    /**
-     * GUIA: CNPJ tem 14 posições. Desde julho de 2026 a Receita emite CNPJ
-     * ALFANUMÉRICO: as 12 primeiras posições podem ter letras (A-Z), os 2 DVs
-     * continuam sendo números. Ex: 12.ABC.345/01DE-35 é válido.
-     *
-     * 1. Tire . / - e espaços, e passe para maiúsculo (strtoupper).
-     * 2. Formato: 12 caracteres [0-9A-Z] seguidos de 2 dígitos. Recuse o resto.
-     * 3. Recuse todos iguais (00.000.000/0000-00).
-     * 4. Valor de cada caractere = ord($c) - 48. Para dígitos dá o próprio
-     *    número ('7' → 7); para letras, 'A' → 17, 'B' → 18 e assim por diante.
-     *    É isso que faz o mesmo cálculo servir para os dois formatos.
-     * 5. Primeiro DV: pesos [5,4,3,2,9,8,7,6,5,4,3,2] nas 12 primeiras posições.
-     *    resto = soma % 11; DV = resto < 2 ? 0 : 11 - resto.
-     * 6. Segundo DV: pesos [6,5,4,3,2,9,8,7,6,5,4,3,2] nas 13 primeiras.
-     */
     public static function cnpjValido(string $cnpj): bool
     {
-        // TODO: implemente seguindo o GUIA acima
-        return false;
+        $cnpj = self::limpar($cnpj);
+
+        if (! preg_match('/^[0-9A-Z]{12}\d{2}$/', $cnpj)) {
+            return false;
+        }
+
+        if (preg_match('/^(.)\1{13}$/', $cnpj)) {
+            return false;
+        }
+
+        $pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+        $pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+        $soma = 0;
+        for ($i = 0; $i < 12; $i++) {
+            $soma += (ord($cnpj[$i]) - 48) * $pesos1[$i];
+        }
+        $resto = $soma % 11;
+        $dv1 = $resto < 2 ? 0 : 11 - $resto;
+
+        if ((int) $cnpj[12] !== $dv1) {
+            return false;
+        }
+
+        $soma = 0;
+        for ($i = 0; $i < 13; $i++) {
+            $soma += (ord($cnpj[$i]) - 48) * $pesos2[$i];
+        }
+        $resto = $soma % 11;
+        $dv2 = $resto < 2 ? 0 : 11 - $resto;
+
+        return (int) $cnpj[13] === $dv2;
     }
 
-    /**
-     * GUIA: devolve o documento sem máscara e em maiúsculo se for CPF ou CNPJ
-     * válido, senão null. Use as duas funções acima.
-     */
     public static function normalizar(string $documento): ?string
     {
-        
-        return strtoupper(str_replace(['.', '/', '-', ' '], '', $documento));
+        $doc = self::limpar($documento);
+
+        if (strlen($doc) === 11 && self::cpfValido($doc)) {
+            return $doc;
+        }
+
+        if (strlen($doc) === 14 && self::cnpjValido($doc)) {
+            return $doc;
+        }
+
+        return null;
     }
 }
