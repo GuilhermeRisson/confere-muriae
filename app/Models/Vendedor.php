@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vendedor extends Model
@@ -16,6 +17,7 @@ class Vendedor extends Model
     protected $fillable = [
         'nome', 'slug', 'tipo_pessoa', 'documento_impressao',
         'cidade', 'status', 'nivel', 'verificado_em',
+        'enviado_em', 'analisado_em', 'motivo_recusa',
     ];
 
     // Nunca sai em JSON nem em array: é dado interno.
@@ -25,8 +27,15 @@ class Vendedor extends Model
     {
         return [
             'verificado_em' => 'datetime',
+            'enviado_em' => 'datetime',
+            'analisado_em' => 'datetime',
             'nivel' => 'integer',
         ];
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function canais(): HasMany
@@ -53,6 +62,42 @@ class Vendedor extends Model
     public function estaSuspenso(): bool
     {
         return $this->status === 'suspenso';
+    }
+
+    public function estaRecusado(): bool
+    {
+        return $this->status === 'recusado';
+    }
+
+    /** Preenchendo o cadastro: ainda pode mandar documentos. */
+    public function estaPreenchendo(): bool
+    {
+        return $this->status === 'pendente' && $this->enviado_em === null;
+    }
+
+    public function estaEmAnalise(): bool
+    {
+        return $this->status === 'pendente' && $this->enviado_em !== null;
+    }
+
+    /** Documentos que precisam estar enviados antes de mandar para análise. */
+    public function documentosObrigatorios(): array
+    {
+        $tipos = ['documento_frente', 'selfie_com_documento'];
+
+        if ($this->tipo_pessoa === 'pj') {
+            $tipos[] = 'contrato_social';
+        }
+
+        return $tipos;
+    }
+
+    /** @return list<string> */
+    public function documentosQueFaltam(): array
+    {
+        $enviados = $this->documentos()->whereNull('apagado_em')->pluck('tipo')->all();
+
+        return array_values(array_diff($this->documentosObrigatorios(), $enviados));
     }
 
     public function getRouteKeyName(): string

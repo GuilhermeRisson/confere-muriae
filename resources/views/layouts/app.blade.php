@@ -21,6 +21,12 @@
                 <a href="{{ route('como-funciona') }}" @class(['ativo' => request()->routeIs('como-funciona')])>Como funciona</a>
                 <a href="{{ route('vendedores') }}" @class(['ativo' => request()->routeIs('vendedores')])>Para vendedores</a>
                 <a href="{{ route('seguranca') }}" @class(['ativo' => request()->routeIs('seguranca')])>Segurança e privacidade</a>
+                @auth
+                    <a href="{{ route('conta.inicio') }}" @class(['ativo' => request()->routeIs('conta.*')])>Minha conta</a>
+                    <form method="POST" action="{{ route('sair') }}">@csrf<button type="submit" class="link">Sair</button></form>
+                @else
+                    <a href="{{ route('login') }}" @class(['ativo' => request()->routeIs('login')])>Entrar</a>
+                @endauth
                 <a href="{{ route('inicio') }}#consulta" class="botao-menu">Conferir agora</a>
             </nav>
         </div>

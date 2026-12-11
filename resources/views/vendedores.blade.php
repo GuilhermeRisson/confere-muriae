@@ -89,9 +89,9 @@
                 <div>
                     <h2>Quero participar</h2>
                     {{-- AJUSTE: troque pelo contato real e, se quiser, pelas condições do piloto. --}}
-                    <p>Estamos começando com um grupo pequeno de vendedores da cidade. Fale com a gente pelo e-mail contato@exemplo.com.</p>
+                    <p>Crie sua conta, informe seus contatos de venda e envie os documentos. Dúvidas: contato@exemplo.com.</p>
                 </div>
-                <a class="botao" href="mailto:contato@exemplo.com">Entrar em contato</a>
+                <a class="botao" href="{{ route('criar-conta') }}">Cadastrar minha loja</a>
             </div>
         </div>
     </section>

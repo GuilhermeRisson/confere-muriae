@@ -42,4 +42,13 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /** Analista do painel, já com 2FA configurado. */
+    public function analista(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'papel' => 'analista',
+            'app_authentication_secret' => 'JBSWY3DPEHPK3PXP',
+        ]);
+    }
 }

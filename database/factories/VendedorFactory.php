@@ -37,4 +37,10 @@ class VendedorFactory extends Factory
     {
         return $this->state(['status' => 'suspenso']);
     }
+
+    /** Pendente e já enviado para análise. */
+    public function emAnalise(): static
+    {
+        return $this->pendente()->state(['enviado_em' => now()->subHour()]);
+    }
 }

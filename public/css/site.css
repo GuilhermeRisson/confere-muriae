@@ -177,3 +177,26 @@ details p { margin: 10px 0 0; color: var(--tinta-2); }
     .cartao-consulta { padding: 20px; }
     .busca-nome { flex-direction: column; }
 }
+
+/* Conta do vendedor */
+.area-conta { padding: 48px 0 72px; }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 28px; margin-bottom: 24px; }
+.cartao h2 { font-size: 22px; }
+.formulario .campo { margin-bottom: 18px; }
+.formulario .campo input, .formulario .campo select { font-size: 17px; padding: 11px 12px; width: 100%; font: inherit; border: 1px solid #b9c2cb; border-radius: 6px; background: #fff; }
+.formulario .campo .dica { font-size: 14px; color: var(--tinta-3); margin-top: 4px; }
+.formulario .erro { color: var(--alerta); font-size: 15px; margin-top: 4px; }
+.formulario .marcar { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; margin: 8px 0 18px; }
+.formulario .marcar input { margin-top: 5px; }
+.grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.mensagem { padding: 14px 18px; border-radius: var(--raio); margin-bottom: 20px; background: var(--marca-clara); border: 1px solid #b9d8c6; }
+.mensagem.erro { background: var(--alerta-claro); border-color: #f3c2bd; }
+.lista-docs { list-style: none; padding: 0; margin: 0 0 16px; }
+.lista-docs li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.envio-doc { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.linha-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.menu form { display: inline; }
+.menu button.link { background: none; border: 0; font: inherit; font-size: 16px; color: var(--tinta-2); padding: 8px 12px; cursor: pointer; }
+@media (max-width: 720px) {
+    .grade-campos, .envio-doc { grid-template-columns: 1fr; }
+}

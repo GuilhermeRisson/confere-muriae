@@ -2,31 +2,57 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// `papel` fica fora do fillable de propósito: ninguém vira analista por formulário.
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    use InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery;
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function vendedor(): HasOne
+    {
+        return $this->hasOne(Vendedor::class);
+    }
+
+    public function eAnalista(): bool
+    {
+        return $this->papel === 'analista';
+    }
+
+    /** Só analista entra no painel. Vendedor logado recebe 403. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->eAnalista();
+    }
+
+    /** Como o usuário aparece no registro de auditoria. */
+    public function comoAtor(): string
+    {
+        return ($this->eAnalista() ? 'analista' : 'vendedor').':'.$this->id;
     }
 }
