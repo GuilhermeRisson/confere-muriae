@@ -8,84 +8,95 @@ use App\Support\Impressao;
 use App\Support\Perfil;
 use App\Support\Telefone;
 
-/**
- * GUIA 5 de 5 — O Verificador (junta tudo)
- * Testes: php artisan test --filter=VerificadorTest
- * Faça este por último: ele usa as 4 classes de app/Support.
- *
- * Recebe o que o cidadão colou e devolve um Resultado
- * (veja app/Services/Resultado.php: oficial, parecido, naoConsta, suspenso, invalido).
- */
 final class Verificador
 {
-    /**
-     * GUIA:
-     *
-     * 1. trim(). Vazio → Resultado::invalido().
-     * 2. Se Perfil::pareceHandle($entrada) → return $this->consultarPerfil($entrada).
-     * 3. Monte uma lista de impressões candidatas (o mesmo dado pode estar
-     *    cadastrado como telefone OU como Pix-telefone):
-     *      $tel = Telefone::normalizar($entrada, config('confere.ddd_padrao'))
-     *        se deu certo: Impressao::de('telefone', $tel)
-     *                      Impressao::de('pix', 'telefone:'.$tel)
-     *      $pix = ChavePix::normalizar($entrada)
-     *        se deu certo: Impressao::de('pix', $pix['tipo'].':'.$pix['valor'])
-     * 4. Nenhuma impressão → Resultado::invalido().
-     * 5. Busque o primeiro Canal com impressao na lista E verificado_em não nulo
-     *    (canal que o vendedor ainda não provou ser dele NÃO conta).
-     *    Use ->with('vendedor') para não fazer outra consulta depois.
-     * 6. return $this->resultadoDoCanal($canal)
-     */
     public function consultar(string $entrada): Resultado
     {
-        $padraoLink = '/\b(?:https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|br|io|gov|edu|me|xyz|info|biz))\S*/i';
+        $entrada = trim($entrada);
 
-        if(!trim($entrada)){
+        if ($entrada === '') {
             return Resultado::invalido();
         }
 
-        if (preg_match($padraoLink, $entrada)) {
-            return Resultado::invalido();
+        if (Perfil::pareceHandle($entrada)) {
+            return $this->consultarPerfil($entrada);
         }
+
+        // O mesmo número pode estar cadastrado como telefone ou como Pix-telefone.
+        $impressoes = [];
 
         $tel = Telefone::normalizar($entrada, config('confere.ddd_padrao'));
+        if ($tel !== null) {
+            $impressoes[] = Impressao::de('telefone', $tel);
+            $impressoes[] = Impressao::de('pix', 'telefone:'.$tel);
+        }
 
-        dd($tel);
+        $pix = ChavePix::normalizar($entrada);
+        if ($pix !== null) {
+            $impressoes[] = Impressao::de('pix', $pix['tipo'].':'.$pix['valor']);
+        }
 
-        return Resultado::invalido();
+        if ($impressoes === []) {
+            return Resultado::invalido();
+        }
+
+        // Canal que o vendedor ainda não provou ser dele não conta.
+        $canal = Canal::query()
+            ->with('vendedor')
+            ->whereIn('impressao', array_unique($impressoes))
+            ->whereNotNull('verificado_em')
+            ->first();
+
+        return $this->resultadoDoCanal($canal);
     }
 
-    /**
-     * GUIA:
-     *
-     * 1. $handle = Perfil::normalizar($entrada). null → Resultado::invalido().
-     * 2. Procure Canal de tipo instagram ou tiktok, com handle == $handle,
-     *    verificado. Achou → return $this->resultadoDoCanal($canal).
-     * 3. Não achou: pegue todos os canais instagram/tiktok verificados cujo
-     *    vendedor esteja com status 'verificado' (whereHas). Para cada um,
-     *    se Perfil::parecido($handle, $canal->handle) →
-     *    return Resultado::parecido($canal->vendedor, $canal->handle).
-     *    (Por que só vendedores verificados? Veja o último teste do VerificadorTest.)
-     * 4. Senão → Resultado::naoConsta().
-     *
-     * Para pensar depois: carregar todos os perfis funciona para uma cidade.
-     * Com 100 mil vendedores, como você faria? (Dica: guardar o esqueleto numa coluna.)
-     */
     private function consultarPerfil(string $entrada): Resultado
     {
-        // TODO
+        $handle = Perfil::normalizar($entrada);
+
+        if ($handle === null) {
+            return Resultado::invalido();
+        }
+
+        $canal = Canal::query()
+            ->with('vendedor')
+            ->whereIn('tipo', ['instagram', 'tiktok'])
+            ->where('handle', $handle)
+            ->whereNotNull('verificado_em')
+            ->first();
+
+        if ($canal !== null) {
+            return $this->resultadoDoCanal($canal);
+        }
+
+        // Não é oficial: será que imita algum perfil oficial?
+        // Só de vendedores verificados, para nunca indicar o perfil de um suspenso.
+        $oficiais = Canal::query()
+            ->with('vendedor')
+            ->whereIn('tipo', ['instagram', 'tiktok'])
+            ->whereNotNull('verificado_em')
+            ->whereHas('vendedor', fn ($q) => $q->where('status', 'verificado'))
+            ->get();
+
+        foreach ($oficiais as $oficial) {
+            if (Perfil::parecido($handle, $oficial->handle)) {
+                return Resultado::parecido($oficial->vendedor, $oficial->handle);
+            }
+        }
+
         return Resultado::naoConsta();
     }
 
-    /**
-     * GUIA:
-     *   canal null, ou vendedor com status 'pendente' → naoConsta()
-     *   vendedor suspenso                              → suspenso($vendedor)
-     *   senão                                          → oficial($vendedor, $canal->eNovo())
-     */
     private function resultadoDoCanal(?Canal $canal): Resultado
     {
-        // TODO
-        return Resultado::naoConsta();
+        if ($canal === null || $canal->vendedor->status === 'pendente') {
+            return Resultado::naoConsta();
+        }
+
+        if ($canal->vendedor->estaSuspenso()) {
+            return Resultado::suspenso($canal->vendedor);
+        }
+
+        return Resultado::oficial($canal->vendedor, $canal->eNovo());
     }
 }
